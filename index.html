@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我的修學花園</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;600&display=swap">
+<style>
+/* Layout: 一幅絹本；後景護法老松與風馬經幡、中景本尊花叢、前景草地；下方時間軸可從第一屆密集行拖到三年後；點花叢看它的根——真實紀錄 */
+:root{
+  --page:#eceae3;
+  --silk:#e7e0cf;
+  --ink:#2f2a24;
+  --ink-soft:#6d6458;
+  --seal:#ad3a2c;
+  --gold:#a8843d;
+  --rule:rgba(47,42,36,.16);
+  --f-display:"LXGW WenKai TC","Kaiti TC","STKaiti","BiauKai",serif;
+  --f-body:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.wrap{padding-block:40px 22px;display:grid;gap:10px}
+.eyebrow{font-size:13px;letter-spacing:.24em;color:var(--ink-soft)}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(36px,6.5vw,60px);line-height:1.1;margin:0;letter-spacing:.06em;display:flex;align-items:center;gap:14px;text-wrap:balance}
+.seal{display:inline-grid;place-items:center;width:.62em;height:.62em;border:2px solid var(--seal);color:var(--seal);font-size:.36em;line-height:1;border-radius:3px;transform:rotate(-4deg)}
+.lede{max-width:42em;margin:0;color:var(--ink-soft)}
+.tally{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--ink-soft)}
+.tally b{font-family:var(--f-display);font-size:22px;color:var(--ink);margin-right:4px;font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start}
+.canvas-col{min-width:0}
+.panel{min-width:0}
+.scroll{padding:10px;background:#d9d0bb;border-radius:4px;box-shadow:0 1px 0 rgba(0,0,0,.06),0 18px 40px -24px rgba(47,42,36,.45)}
+.stage{position:relative;width:100%;height:clamp(440px,60vw,640px);background:var(--silk);overflow:hidden;touch-action:manipulation}
+canvas#garden{display:block;width:100%;height:100%}
+.inscription{position:absolute;top:18px;right:20px;writing-mode:vertical-rl;font-family:var(--f-display);display:flex;gap:10px;align-items:flex-start;pointer-events:none}
+.inscription b{font-size:22px;font-weight:700;letter-spacing:.12em}
+.inscription span{font-size:14px;color:var(--ink-soft);letter-spacing:.1em}
+.inscription i{font-style:normal;font-size:12px;color:var(--seal);border:1px solid var(--seal);padding:3px 1px;letter-spacing:.1em}
+.tip{position:absolute;pointer-events:none;background:rgba(47,42,36,.92);color:var(--silk);font-size:13px;line-height:1.5;padding:7px 11px;border-radius:4px;white-space:nowrap;transform:translate(-50%,calc(-100% - 10px))}
+.tip strong{font-family:var(--f-display);font-size:15px}
+
+.controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:end;padding-block:20px 4px}
+.time{display:grid;gap:4px;min-width:0}
+.time label{font-size:14px;color:var(--ink-soft);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.time output{font-family:var(--f-display);color:var(--ink);font-size:17px}
+input[type=range]{width:100%;accent-color:var(--ink)}
+.ticks{position:relative;height:18px;font-size:12px;color:var(--ink-soft)}
+.ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child{transform:none}
+.ticks span:last-child{transform:translateX(-100%)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.ghost{font-family:var(--f-display);font-size:15px;padding:7px 16px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.layers{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--ink-soft);padding-top:10px}
+.layers b{font-family:var(--f-display);color:var(--ink);font-weight:700;margin-right:4px}
+
+.root{margin-top:24px;border-top:1px solid var(--rule);padding-block:28px 10px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px}
+.root .who{display:grid;gap:8px;align-content:start}
+.kind{font-size:13px;letter-spacing:.2em;color:var(--ink-soft)}
+.root h2{font-family:var(--f-display);font-size:40px;line-height:1.15;margin:0;font-weight:700}
+.species{font-size:15px;color:var(--ink-soft)}
+.swatch{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:0}
+.chip{justify-self:start;font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--rule)}
+.chip.vivid{background:var(--ink);color:var(--silk);border-color:var(--ink)}
+.chip.grow{background:var(--gold);color:#fff8e8;border-color:var(--gold)}
+.why{font-size:14px;color:var(--ink-soft);line-height:1.7;margin:4px 0 0}
+.btn{justify-self:start;font-family:var(--f-display);font-size:16px;padding:9px 18px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--silk);cursor:pointer;margin-top:6px}
+.btn:focus-visible,.ghost:focus-visible,input:focus-visible,.pick:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+ol.records{list-style:none;margin:0;padding:0;display:grid;gap:0}
+ol.records li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;padding-block:12px;border-bottom:1px solid var(--rule)}
+ol.records time{font-family:var(--f-display);font-size:17px;font-variant-numeric:tabular-nums}
+ol.records .t{font-weight:600}
+ol.records .t em{font-style:normal;font-size:12px;color:var(--seal);border:1px solid var(--seal);border-radius:3px;padding:0 5px;margin-left:8px;vertical-align:2px;font-weight:400}
+ol.records .p{font-size:14px;color:var(--ink-soft)}
+ol.records .meta{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:var(--ink);margin-top:2px}
+ol.records .meta b{font-weight:400;font-size:12px;letter-spacing:.12em;color:var(--ink-soft);margin-right:6px}
+.tbd{color:var(--ink-soft);border-bottom:1px dashed var(--ink-soft)}
+ol.records .note{font-size:14px;color:var(--ink-soft);margin-top:4px;padding-left:12px;border-left:2px dashed var(--gold)}
+ol.records li.next{opacity:.85}
+ol.records li.next time{color:var(--gold)}
+ol.records li.next .t{font-weight:400;font-style:normal}
+.picker{display:flex;flex-wrap:wrap;gap:8px;padding-block:6px 0}
+.pick{font-family:var(--f-display);font-size:15px;padding:5px 12px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.pick[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pick[disabled]{opacity:.35;cursor:default}
+footer.wrap{padding-block:26px 44px;font-size:13px;color:var(--ink-soft);display:grid;gap:6px;max-width:1120px}
+footer p{margin:0;max-width:52em}
+/* 桌機：左邊花園固定不動，右邊是法門與紀錄，可以獨立往下讀 */
+@media (min-width:980px){
+  .wrap{max-width:1360px}
+  header.wrap{padding-block:32px 20px;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:40px}
+  header.wrap .eyebrow,header.wrap h1,header.wrap .lede{grid-column:1}
+  header.wrap .tally{grid-column:2;grid-row:2 / span 2;flex-direction:column;gap:4px;align-self:end;text-align:right}
+  .app{grid-template-columns:minmax(0,1fr) minmax(340px,410px);gap:36px}
+  .canvas-col{position:sticky;top:calc(env(safe-area-inset-top,0px) + 14px)}
+  .stage{height:clamp(440px,calc(100vh - 210px),760px)}
+  .panel{padding-top:2px}
+  .panel .picker{padding-block:0 4px}
+  .root{grid-template-columns:minmax(0,1fr);margin-top:14px;padding-top:20px;gap:18px}
+  .root h2{font-size:36px}
+  .layers{padding-top:8px}
+}
+/* 平板：上下排，紀錄維持左右兩欄 */
+@media (min-width:761px) and (max-width:979px){
+  .stage{height:clamp(460px,72vw,640px)}
+}
+/* 手機：一欄，花園直式，法門可左右滑 */
+@media (max-width:760px){
+  header.wrap{padding-block:22px 14px;gap:8px}
+  .eyebrow{font-size:12px;letter-spacing:.16em}
+  .lede{font-size:15px;line-height:1.7}
+  .tally{gap:2px 16px}
+  .tally b{font-size:20px}
+  .scroll{padding:5px}
+  .stage{height:clamp(460px,132vw,680px)}
+  .inscription{top:12px;right:12px}
+  .inscription span{font-size:12px}
+  .inscription b{font-size:18px}
+  .controls{grid-template-columns:minmax(0,1fr);padding-block:16px 2px;gap:10px}
+  .acts{display:grid;grid-template-columns:1fr 1fr}
+  .ghost{padding:10px 14px;text-align:center}
+  input[type=range]{height:32px}
+  .layers{gap:6px 14px;font-size:13px}
+  .picker{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-block:12px 6px;scroll-snap-type:x proximity}
+  .picker::-webkit-scrollbar{display:none}
+  .pick{font-size:16px;padding:8px 14px;flex:0 0 auto;scroll-snap-align:start}
+  .root{grid-template-columns:minmax(0,1fr);margin-top:12px;padding-top:22px;gap:18px;scroll-margin-top:12px}
+  .root h2{font-size:32px}
+  .btn{padding:11px 20px}
+  ol.records li{grid-template-columns:64px minmax(0,1fr);gap:10px}
+  ol.records time{font-size:15px}
+}
+img{max-width:100%}[hidden]{display:none!important}body{margin:0}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="eyebrow">法友的園地｜第一位法友・試閱版 v4</div>
+  <h1>我的修學花園 <span class="seal" aria-hidden="true">喜</span></h1>
+  <p class="lede">這座花園由三屆密集行和 2023 年下密院台灣弘法行長出來。每場灌頂開三朵花，每場法會或課程開一朵。種下的花不會褪色，有新的紀錄就再長大。拖動時間，可以看它從第一屆開始怎麼長出來。</p>
+  <div class="tally" id="tally" aria-live="polite"></div>
+</header>
+
+<main class="wrap app">
+ <section class="canvas-col" aria-label="花園">
+  <div class="scroll">
+    <div class="stage" id="stage">
+      <canvas id="garden" aria-label="我的修學花園，點選花叢可查看該法門紀錄"></canvas>
+      <div class="inscription"><b>我的修學花園</b><span id="since">二〇二二 第一屆密集行至今</span><i>回填</i></div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="time">
+      <label for="months"><span>拖動時間：從第一屆密集行到三年後</span><output id="monthsOut">2026.11・現在</output></label>
+      <input type="range" id="months" min="11" max="94" step="0.1" value="58">
+      <div class="ticks" id="ticks"></div>
+    </div>
+    <div class="acts">
+      <button class="ghost" id="play">看它長出來</button>
+      <button class="ghost" id="now">回到現在</button>
+      <button class="ghost" id="motionBtn" style="grid-column:1/-1" hidden>手機設定了「減少動態」・點這裡讓花園動起來</button>
+    </div>
+  </div>
+  <div class="layers"><span><b>花叢</b>本尊法門</span><span><b>老松</b>護法</span><span><b>經幡</b>不屬單一法門的大法會</span><span><b>草地</b>心經</span></div>
+ </section>
+ <aside class="panel" aria-label="法門紀錄">
+  <div class="picker" id="picker" aria-label="選擇法門"></div>
+  <section class="root" id="root" aria-live="polite"></section>
+ </aside>
+</main>
+<footer class="wrap">
+  <p>紀錄來源：三屆的官方系列法宴表（2022/12/24–2023/2/14、2024/7/27–9/8、2025/11/30–2026/1/25）、2023 年下密院台灣弘法行五場公開法會。這裡只有密集行，平常的共修和自己的功課還沒放進來。花一旦種下就保持顏色；一年內有新紀錄的法門會標「今年又長了」。</p>
+  <p>主法與地點只填官方資料有寫的，其餘標「待補」。花種配對是設計提案。按「記一筆」只是示意，重新整理就會消失。這是「法友的園地」的試閱版，歡迎回饋。</p>
+  <p>© 2026 法友的園地・修學花園 v4.0（2026-11-28）</p>
+</footer>
+
+<script>
+(()=>{
+let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const easeOut=x=>1-Math.pow(1-x,3);
+const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const lighten=(c,k)=>c.map(x=>Math.round(x+(255-x)*k));
+const INK=[47,42,36], LEAF=[84,124,92], PAD=[96,138,104];
+
+// 月份索引：2022.01 = 0
+const M=(y,m)=>(y-2022)*12+(m-1);
+const NOW=M(2026,11);
+const fmt=m=>{const y=2022+Math.floor(m/12), mo=Math.floor(m%12)+1; return `${y}.${String(mo).padStart(2,'0')}`};
+
+// ---------- 真實紀錄（來自三屆密集行） ----------
+// rec: [月份, 名稱, 地點/主法, 權重(開幾朵), 待確認?]
+const E0='2023 下密院台灣弘法行', E1='第一屆「2023密集行」', E2='第二屆「悲智絕倫」', E3='第三屆「2025密集行」';
+// 主法
+const GL='仁青桑布格西', KR='下密院住持勘仁波切傑尊丁孜桑布', GD='第十三世功德林仁波切', WS='韋舍仁波切', CR='赤仁波切（當時為夏巴曲傑法座）', KS='堪蘇丁孜桑布仁波切';
+// 地點
+const QD='七堵如意寶樹', TP='台北明照祇園', TPC='台北市';
+const U=null;
+// [月份, 名稱, 屆別・日期, 開幾朵, 待確認, 主法, 地點]
+const D=[
+ {id:'yamantaka',name:'大威德',kind:'本尊法門',layer:'flower',species:'utpala',speciesName:'烏巴拉花・深藍',col:[58,70,132],
+  why:'大威德是文殊的忿怒相，第一屆就叫「文殊無別大威德」。和文殊同屬烏巴拉花，用大威德的深藍身色區分。',
+  pos:{l:[.47,.50],p:[.50,.46]},
+  rec:[
+       [M(2023,1),'獨勇大威德沙壇城祈地法會',E1+'・1/4',1,0,GL,QD],
+       [M(2023,1),'獨勇大威德彩沙壇城自入灌頂',E1+'・1/13・沙壇城 1/5–12 繪製',3,0,GL,QD],
+       [M(2023,1),'獨勇大威德自入灌頂超度法',E1+'・1/14',1,0,GL,QD],
+       [M(2023,1),'獨勇大威德火供＋龍供',E1+'・1/15',1,0,GL,QD],
+       [M(2023,7),'獨勇大威德＋三士道護法＋心經除障',E0+'・7/30',1,0,KR,U],
+       [M(2024,7),'速疾除障・閻魔敵破陣迴遮大法會',E2+'・7/27',1,0,U,U],
+       [M(2024,7),'十三尊大威德金剛沙壇城祈地法會',E2+'・7/28',1,0,U,QD],
+       [M(2024,8),'十三尊大威德金剛自入灌頂',E2+'・8/9',3,0,U,QD],
+       [M(2024,8),'自入灌頂＋渡亡法會',E2+'・8/10',1,0,U,QD],
+       [M(2024,8),'自入灌頂＋火供＋摧破壇城龍供',E2+'・8/11',1,0,U,QD]]},
+ {id:'guanyin',name:'觀音',kind:'本尊法門',layer:'flower',species:'lotus',speciesName:'蓮花',col:[214,104,124],
+  why:'千手千眼觀音手持蓮花，觀音屬蓮花部。如意寶樹的觀音緣起，是 2023 年赤仁波切以觀音法器「如意寶」稱這裡為觀音中心。',pos:{l:[.24,.68],p:[.27,.70]},
+  rec:[
+       [M(2023,8),'千手千眼觀音灌頂・觀音法門修習心法教授開示',E0+'・8/19 上午',3,0,KR,QD],
+       [M(2023,8),'毛小孩祈福・觀音餗供',E0+'・8/19 下午',1,0,KR,QD],
+       [M(2024,9),'千手千眼觀音大灌頂',E2+'・9/7',3,0,GD,U],
+       [M(2024,9),'上師與觀音無二瑜伽－諸悉地源',E2+'・9/8',1,0,GD,TPC],
+       [M(2025,12),'千手千眼觀音彩沙壇城祈地法會',E3+'・12/3',1,0,GL,QD],
+       [M(2025,12),'千手千眼觀音彩沙壇城自入灌頂',E3+'・12/13',3,0,GL,QD],
+       [M(2025,12),'自入灌頂＋火供',E3+'・12/14',1,0,GL,QD]],
+  next:['2027.02','第四屆密集行・觀音彩砂壇城祈地（2/11）與觀音自入灌頂（2/20–21）']},
+ {id:'guhyasamaja',name:'密集金剛',kind:'本尊法門',layer:'flower',species:'bell',speciesName:'桔梗・藏青',col:[44,62,128],
+  why:'密集金剛是「密續之王」，也是下密院的根本傳承、「密集行」名稱的由來。身色深藍，用藏青桔梗，和大威德的烏巴拉花分開。',pos:{l:[.71,.72],p:[.74,.71]},
+  rec:[[M(2023,2),'持誦《密集金剛根本續》',E1+'・2/12 護法廣供當天下午',1,0,GL,U],
+       [M(2023,8),'密集金剛自入灌頂',E0+'・8/12',3,0,KR,QD],
+       [M(2023,8),'密集金剛消災度亡',E0+'・8/12',1,0,KR,QD],
+       [M(2023,8),'密集金剛根本續法會',E0+'・8/19 下午',1,0,KR,QD],
+       [M(2025,12),'持誦《密集金剛根本續》',E3+'・12/9 法寬師圓寂十週年紀念日',1,0,GL,QD],
+       [M(2026,1),'密集金剛彩沙壇城祈地法會',E3+'・1/3',1,0,GL,QD],
+       [M(2026,1),'密集金剛彩沙壇城自入灌頂',E3+'・1/16',3,0,GL,QD],
+       [M(2026,1),'自入灌頂暨超度',E3+'・1/17',1,0,GL,QD],
+       [M(2026,1),'自入灌頂暨火供・壇城沙龍供佈施',E3+'・1/18',1,0,GL,QD]],
+  next:['2027.02','第四屆密集行・密集金剛灌頂與儀軌教授（2/13–14，'+KS+'，全德三樓）']},
+ {id:'tara',name:'度母',kind:'本尊法門',layer:'flower',species:'utpala',speciesName:'烏巴拉花・綠色',col:[72,150,110],
+  why:'綠度母持烏巴拉花，和大威德同花種，用顏色區分。',pos:{l:[.85,.46],p:[.80,.34]},
+  rec:[[M(2022,12),'二十一度母讚整夜持誦大法會',E1+'・12/24',1,0,GL,U],
+       [M(2023,2),'度母破陣除障大法',E1+'・2/5',1,0,GL,U],
+       [M(2024,9),'所求遂願・度母薈供＋十三尊大威德＋三士道護法',E2+'・9/1',1,0,U,U],
+       [M(2025,12),'整夜二十一度母禮讚持誦',E3+'・12/27–28',1,0,GL,QD]]},
+ {id:'umbrella',name:'大白傘蓋',kind:'本尊法門',layer:'flower',species:'bell',speciesName:'桔梗・白色',col:[238,232,218],
+  why:'大白傘蓋佛母身白，用白桔梗。兩次都是年底的破陣迴遮。',pos:{l:[.12,.44],p:[.20,.32]},
+  rec:[[M(2022,12),'大白傘蓋佛母迴遮破陣除障法會',E1+'・12/31',1,0,GL,U],
+       [M(2025,12),'大白傘蓋佛母破陣迴遮',E3+'・12/20',1,0,GL,QD]]},
+ {id:'guru',name:'上師薈供',kind:'本尊法門',layer:'flower',species:'sunflower',speciesName:'向日葵',col:[230,176,40],
+  why:'向日葵永遠朝向太陽，像弟子的心朝向上師。',pos:{l:[.63,.30],p:[.56,.20]},
+  rec:[[M(2023,2),'上師薈供',E1+'・2/14',1,0,WS,U],
+       [M(2025,12),'法寬師圓寂十週年紀念・上師薈供',E3+'・12/9・同日持誦文殊真實名經',1,0,GL,QD],
+       [M(2026,1),'大威德自生上師薈供',E3+'・1/24',1,0,GL,QD]]},
+ {id:'simha',name:'獅面空行母',kind:'本尊法門',layer:'flower',species:'bell',speciesName:'桔梗・紫黑（花種待定）',col:[78,46,92],
+  why:'獅面空行母身色深藍黑，是破陣迴遮的本尊。花種還沒定，先用紫黑桔梗。',pos:{l:[.34,.30],p:[.15,.52]},
+  rec:[[M(2023,8),'獅面空行母破陣迴遮大食子供法會',E0+'・8/26',1,0,KR,U]]},
+ {id:'wealth',name:'寶瓶',kind:'本尊法門',layer:'flower',species:'bell',speciesName:'桔梗・金黃',col:[214,160,52],
+  why:'寶瓶修法多依財寶天王，身色金黃。三次都在新年前後。',pos:{l:[.90,.82],p:[.86,.54]},
+  rec:[[M(2023,1),'財寶天王招財寶瓶供養',E1+'・1/26',1,0,GL,U],
+       [M(2025,12),'寶瓶祈福法會',E3+'・12/6',1,0,GL,QD],
+       [M(2026,1),'開年開元寶瓶祈福法會',E3+'・1/1',1,0,GL,QD]]},
+ {id:'protector',name:'護法',kind:'護法',layer:'tree',species:'bodhi',speciesName:'老松',col:[62,98,78],
+  why:'護法守護修行的路，像山門旁的一棵老松。每參加一次酬懺，松就長高一點。',pos:{l:[.09,.05],p:[.14,.03]},
+  rec:[[M(2023,2),'護法廣供：吉祥天母薈供暨三士道護法酬懺',E1+'・2/12・下午加持誦密集金剛根本續、阿底峽尊者供燈祈願文供百燈',1,0,GL,U],
+       [M(2023,7),'三士道護法（與獨勇大威德、心經除障同場）',E0+'・7/30',1,0,KR,U],
+       [M(2024,8),'事業迅勇・三士道護法＋焰口母除障法會',E2+'・8/17',1,0,U,U],
+       [M(2024,9),'三士道護法（與度母薈供同場）',E2+'・9/1',1,0,U,U]]},
+ {id:'flags',name:'經幡',kind:'大法會',layer:'flags',speciesName:'風馬經幡',col:[150,60,52],
+  why:'不屬單一法門的大法會（開光、煙供、風馬、祈福、紀念）掛成一串經幡，每場一組五色。',
+  rec:[[M(2023,1),'集聖淨浴大開光法會',E1+'・1/2',1,0,GL,U],
+       [M(2023,1),'國泰民安大藏經朝山祈福',E1+'・1/24',1,0,GL,U],
+       [M(2023,1),'旺兔開春・掛風馬旗開運大煙供',E1+'・1/29（初八）',1,0,GL,U],
+       [M(2024,8),'吉祥滿福・洗浴＋大煙餗供大法會',E2+'・8/24',1,0,U,U],
+       [M(2025,12),'毛小孩幸福聯盟感恩活動暨攝影展',E3+'・12/13・法寬師圓寂十週年感恩紀念',1,0,U,QD],
+       [M(2025,12),'吉祥大煙供暨風馬經幡祈福大法會',E3+'・12/28',1,0,GL,QD]]},
+ {id:'heart',name:'心經',kind:'經論・持誦',layer:'moss',speciesName:'白色小野花',col:[104,140,86],flower:[246,242,232],
+  why:'2023 年弘法行和 2026 年第三屆收尾都有心經除障。草地上的白花是大家一起累積的持誦。',x0:.26,x1:.74,
+  rec:[[M(2023,7),'心經除障（與獨勇大威德、三士道護法同場）',E0+'・7/30',1,0,KR,U],
+       [M(2026,1),'心經除障法會',E3+'・1/24',1,0,GL,QD]]}
+];
+
+// ---------- 形狀準備 ----------
+const R=mulberry32(21);
+let portrait=false;
+D.forEach(d=>{
+  d.vd=0; d.pulse=0;
+  d.rec.sort((a,b)=>a[0]-b[0]);
+  if(d.layer==='flower'){
+    d.items=[]; let i=0;
+    d.rec.forEach(r=>{for(let k=0;k<r[3];k++) d.items.push(makeBloom(d,i++,r[0]));});
+  }else if(d.layer==='tree'){
+    d.leaves=[]; for(let i=0;i<150;i++){ const a=R()*6.283, rr=Math.sqrt(R()); d.leaves.push({a,rr,rot:R()*6.283,sz:.7+R()*.6,ph:R()*6.283}); }
+  }else if(d.layer==='moss'){
+    d.dots=[]; for(let i=0;i<300;i++) d.dots.push({x:R(),y:R(),l:.5+R(),f:R()<.28,ph:R()*6.283});
+  }
+});
+function makeBloom(d,i,m){
+  const ring=Math.sqrt(i+.3), ang=i*2.399+R()*.4;
+  return {dx:Math.cos(ang)*ring*.55, dz:Math.sin(ang)*ring*.25, h:.75+R()*.55-(i===0?-.2:0), rad:.85+R()*.35+(i===0?.25:0),
+    phase:R()*6.283, bend:R()*2-1, m, born:0, open:R()};
+}
+
+let T=NOW, selected=D[0];
+const seen=d=>d.rec.filter(r=>r[0]<=T+1e-6);
+function lastAt(d){const s=seen(d); return s.length?s[s.length-1][0]:null;}
+// 種下就保持顏色，不褪色；從沒發生過＝不存在。大小只隨紀錄增加而長大。
+function vit(d){return lastAt(d)==null?-1:1;}
+// 近一年新增了幾筆（用來標「今年又長了」）
+function grownRecent(d){return seen(d).filter(r=>T-r[0]<12).length;}
+
+// ---------- 畫布 ----------
+const cv=document.getElementById('garden'), ctx=cv.getContext('2d'), stage=document.getElementById('stage');
+let W=0,H=0,dpr=1,bg=null,horizon=0,K=1;
+function resize(){
+  const r=stage.getBoundingClientRect(); W=r.width; H=r.height; dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  portrait=H>W*1.05; horizon=H*(portrait?.26:.30); K=portrait?clamp(W/520,.6,1):clamp(W/1000,.56,1.1);
+  D.forEach(d=>{ if(!d.pos) return; const q=portrait?d.pos.p:d.pos.l; d.u=q[0]; d.w=q[1]; });
+  bg=paintBackground();
+}
+function paintBackground(){
+  const o=document.createElement('canvas'); o.width=cv.width; o.height=cv.height;
+  const c=o.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); const r=mulberry32(3);
+  const blob=(x,y,rad,col,a,sy)=>{ for(let k=0;k<3;k++){ const rr=rad*(.75+r()*.35), ox=(r()-.5)*rad*.2, oy=(r()-.5)*rad*.2;
+      c.save(); c.translate(x+ox,y+oy); c.scale(1,sy||1);
+      const g=c.createRadialGradient(0,0,0,0,0,rr); g.addColorStop(0,rgba(col,a*.9)); g.addColorStop(.65,rgba(col,a*.45)); g.addColorStop(1,rgba(col,0));
+      c.fillStyle=g; c.fillRect(-rr,-rr,rr*2,rr*2); c.restore(); } };
+  c.fillStyle='#e9e2d0'; c.fillRect(0,0,W,H);
+  let g=c.createLinearGradient(0,0,0,horizon*1.1); g.addColorStop(0,'rgba(178,196,200,.38)'); g.addColorStop(1,'rgba(233,226,208,0)'); c.fillStyle=g; c.fillRect(0,0,W,horizon*1.1);
+  for(let i=0;i<5;i++) blob(r()*W,r()*horizon*.7,W*(.12+r()*.1),[200,190,170],.10,.35);
+  const sx=W*.13, sy=H*.11, sr=Math.min(W,H)*.045;
+  blob(sx,sy,sr*2.2,[214,120,90],.10); c.beginPath(); c.arc(sx,sy,sr,0,6.283); c.fillStyle='rgba(190,72,52,.55)'; c.fill();
+  c.strokeStyle='rgba(47,42,36,.45)'; c.lineWidth=1;
+  [[.21,.09,1],[.235,.075,.8],[.25,.11,.7],[.27,.085,.6]].forEach(([u,v,k])=>{const x=u*W,y=v*H,w=7*k*K;c.beginPath();c.moveTo(x-w,y-w*.3);c.quadraticCurveTo(x-w*.4,y-w*.5,x,y);c.quadraticCurveTo(x+w*.4,y-w*.5,x+w,y-w*.35);c.stroke();});
+  c.lineWidth=.6;
+  for(let i=0;i<Math.round(W*H/260);i++){const x=r()*W,y=r()*H,l=4+r()*18;c.strokeStyle=`rgba(120,100,70,${.022+r()*.03})`;c.beginPath();if(r()<.5){c.moveTo(x,y);c.lineTo(x+l,y)}else{c.moveTo(x,y);c.lineTo(x,y+l)}c.stroke();}
+  const ranges=[[.22,.15,[120,138,150],.26,1.7,.0],[.29,.12,[88,108,112],.30,2.6,1.3],[.35,.06,[86,116,92],.26,4.1,2.4]];
+  ranges.forEach(([base,amp,col,a,f,ph])=>{
+    const pts=[]; const step=W/90;
+    for(let x=-step;x<=W+step;x+=step){ const q=x/W; const y=H*base-H*amp*(.5+.5*Math.sin(q*f*3.1+ph))*(.55+.45*Math.sin(q*f*7.3+ph*2))-r()*H*.006; pts.push([x,y]); }
+    c.beginPath(); c.moveTo(-step,H); pts.forEach(p=>c.lineTo(p[0],p[1])); c.lineTo(W+step,H); c.closePath();
+    const gg=c.createLinearGradient(0,H*(base-amp),0,H*(base+.16)); gg.addColorStop(0,rgba(col,a)); gg.addColorStop(1,rgba(col,0)); c.fillStyle=gg; c.fill();
+    c.strokeStyle=rgba([47,42,36],.16); c.lineWidth=1.1; c.beginPath(); pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.stroke();
+    c.lineWidth=.8;
+    for(let i=0;i<pts.length;i+=1){ if(r()<.45) continue; const [x,y]=pts[i], l=(6+r()*16)*K; c.strokeStyle=rgba([47,42,36],.05+r()*.07); c.beginPath(); c.moveTo(x,y+2); c.quadraticCurveTo(x+(r()-.5)*6,y+l*.5,x+(r()-.5)*8,y+l); c.stroke(); }
+  });
+  for(let i=0;i<4;i++) blob(W*(.1+i*.27+r()*.1),H*(.24+r()*.1),W*.22,[246,243,234],.55,.16);
+  g=c.createLinearGradient(0,horizon,0,H); g.addColorStop(0,'rgba(110,130,95,0)'); g.addColorStop(1,'rgba(110,130,95,.12)'); c.fillStyle=g; c.fillRect(0,horizon,W,H-horizon);
+  for(let i=0;i<34;i++){ const w=r(); blob(r()*W,depthY(w),W*(.05+r()*.07),r()<.7?[120,150,100]:[196,170,110],.07,.4); }
+  const cl=[[1.03,.15],[.84,.23],[.64,.29],[.47,.26],[.31,.35],[.13,.39],[-.03,.44]];
+  const cr=(p0,p1,p2,p3,t)=>{const t2=t*t,t3=t2*t;return .5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t2+(-p0+3*p1-3*p2+p3)*t3)};
+  const sp=[];
+  for(let i=0;i<cl.length-1;i++){const a=cl[Math.max(0,i-1)],b=cl[i],d=cl[i+1],e=cl[Math.min(cl.length-1,i+2)];for(let k=0;k<12;k++){const t=k/12;sp.push([cr(a[0],b[0],d[0],e[0],t),cr(a[1],b[1],d[1],e[1],t)]);}}
+  const P=sp.map(([u,w])=>[u*W,depthY(w),(6+w*46)*K]);
+  const L=[],Rr=[];
+  for(let i=0;i<P.length;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const n=Math.hypot(dx,dy)||1;const nx=-dy/n,ny=dx/n;const hw=P[i][2]*.5;L.push([P[i][0]+nx*hw*.35,P[i][1]+ny*hw*.35]);Rr.push([P[i][0]-nx*hw*.35,P[i][1]-ny*hw*.35]);}
+  c.beginPath(); L.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); for(let i=Rr.length-1;i>=0;i--) c.lineTo(Rr[i][0],Rr[i][1]); c.closePath();
+  c.fillStyle='rgba(150,182,196,.34)'; c.fill();
+  c.strokeStyle='rgba(47,42,36,.18)'; c.lineWidth=.9;
+  c.beginPath(); L.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.stroke();
+  c.beginPath(); Rr.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.stroke();
+  c.strokeStyle='rgba(250,250,246,.55)'; c.lineWidth=1;
+  for(let i=2;i<P.length-2;i+=3){ if(r()<.4) continue; const [x,y,w]=P[i]; const l=w*(.3+r()*.4); c.beginPath(); c.moveTo(x-l/2,y+(r()-.5)*w*.2); c.lineTo(x+l/2,y+(r()-.5)*w*.2); c.stroke(); }
+  [[.33,.50,1.1],[.95,.30,.8],[.04,.58,1.0],[.60,.38,.7],[.80,.90,.9]].forEach(([u,w,k])=>{
+    const x=u*W,y=depthY(w),s=depthS(w)*k*22; c.beginPath();
+    const n=9; for(let i=0;i<=n;i++){const a=Math.PI+i/n*Math.PI; const rr=s*(.75+r()*.4); const px=x+Math.cos(a)*rr*1.3, py=y+Math.sin(a)*rr*(i===0||i===n?0:1); i?c.lineTo(px,py):c.moveTo(px,py);} c.closePath();
+    c.fillStyle='rgba(128,126,114,.30)'; c.fill(); c.strokeStyle='rgba(47,42,36,.5)'; c.lineWidth=1; c.stroke();
+    c.lineWidth=.7; c.strokeStyle='rgba(47,42,36,.28)'; for(let j=0;j<4;j++){const a=Math.PI*(1.15+r()*.7), rr=s*.6; c.beginPath(); c.moveTo(x+Math.cos(a)*rr*.4,y+Math.sin(a)*rr*.4); c.lineTo(x+Math.cos(a)*rr*1.1,y+Math.sin(a)*rr*.9+3); c.stroke();}
+    blob(x,y+2,s*1.6,[110,140,96],.10,.3);
+  });
+  for(let i=0;i<Math.round(W*1.1);i++){const w=Math.pow(r(),.7),x=r()*W,y=depthY(w),s=.4+w*.9,l=(5+r()*10)*s;c.strokeStyle=`rgba(${r()<.5?'47,42,36':'86,124,92'},${.10+r()*.14})`;c.lineWidth=.7*s;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+(r()-.5)*4*s,y-l*.6,x+(r()-.5)*7*s,y-l);c.stroke();}
+  const vg=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75); vg.addColorStop(0,'rgba(90,70,40,0)'); vg.addColorStop(1,'rgba(90,70,40,.13)'); c.fillStyle=vg; c.fillRect(0,0,W,H);
+  return o;
+}
+const depthY=w=>horizon+w*(H-horizon)*.9+H*.04;
+const depthS=w=>(.55+.75*w)*K;
+
+// ---------- 筆觸 ----------
+function roundPetal(c,len,wid){c.moveTo(0,0);c.bezierCurveTo(wid,-len*.3,wid*.95,-len,0,-len);c.bezierCurveTo(-wid*.95,-len,-wid,-len*.3,0,0)}
+function pointPetal(c,len,wid){c.moveTo(0,0);c.quadraticCurveTo(wid,-len*.5,0,-len);c.quadraticCurveTo(-wid,-len*.5,0,0)}
+function heartLeaf(c,len,wid){c.moveTo(0,0);c.bezierCurveTo(wid*1.1,-len*.15,wid*.8,-len*.75,0,-len*1.15);c.bezierCurveTo(-wid*.8,-len*.75,-wid*1.1,-len*.15,0,0)}
+function shape(c,x,y,ang,len,wid,fn,fill,v,s,inkA){
+  c.save(); c.translate(x,y); c.rotate(ang); c.beginPath(); fn(c,len,wid);
+  if(v>.02&&fill){c.fillStyle=fill;c.fill();}
+  c.strokeStyle=rgba(INK,inkA!=null?inkA:.40+.38*v); c.lineWidth=Math.max(.45,.8*s); c.stroke(); c.restore();
+}
+function headGrad(c,hx,hy,r,col,v,k){
+  const g=c.createRadialGradient(hx,hy,0,hx,hy,r*1.25); g.addColorStop(0,rgba(col,.92*v)); g.addColorStop(1,rgba(lighten(col,k||.35),.5*v)); return g;
+}
+
+function drawBloom(c,d,b,bx,by,s,v,time,g){
+  const gs=easeOut(clamp(g/.6,0,1)), gh=easeOut(clamp((g-.35)/.65,0,1));
+  const sway=reduce?0:Math.sin(time*1.1+b.phase)*Math.max(3.2*s,2.6);
+  const tall=d.species==='sunflower'?62:d.species==='lotus'?46:40;
+  const stemH=tall*s*b.h*gs, hx=bx+sway, hy=by-stemH;
+  c.strokeStyle=rgba(INK,.34+.36*v); c.lineWidth=Math.max(.6,(d.species==='sunflower'?1.6:1.05)*s);
+  c.beginPath(); c.moveTo(bx,by); c.quadraticCurveTo(bx+b.bend*6*s+sway*.2,by-stemH*.5,hx,hy); c.stroke();
+  if(gs>.3 && d.species!=='lotus'){
+    const lx=bx+(hx-bx)*.3+b.bend*2*s, ly=by-stemH*.3, ll=(d.species==='sunflower'?18:13)*s*gs, lw=(d.species==='sunflower'?7:4.4)*s;
+    const lf=rgba(LEAF,.55*v);
+    shape(c,lx,ly,-1.05+b.bend*.2,ll,lw,d.species==='sunflower'?heartLeaf:pointPetal,lf,v,s*.8);
+    shape(c,lx,ly+3*s,1.0+b.bend*.2,ll*.85,lw*.9,d.species==='sunflower'?heartLeaf:pointPetal,lf,v,s*.8);
+  }
+  const r=9*s*b.rad*gh*(d.species==='sunflower'?1.25:1);
+  if(r<.6) return {hx,hy,r:6};
+  const col=d.col;
+  if(d.species==='lotus'){
+    const gr=headGrad(c,hx,hy,r*1.1,col,v,.55);
+    for(let i=0;i<4;i++) shape(c,hx,hy,-1.25+i*.83,r*1.0,r*.5,pointPetal,gr,v,s);
+    for(let i=0;i<5;i++) shape(c,hx,hy+r*.06,-.9+i*.45,r*1.2,r*.44,pointPetal,gr,v,s);
+  }else if(d.species==='utpala'){
+    const gr=headGrad(c,hx,hy,r,col,v,.4);
+    for(let i=0;i<7;i++) shape(c,hx,hy,-1.35+i*.45,r*(i%2?1.05:1.2),r*.22,pointPetal,gr,v,s*.85);
+    shape(c,hx,hy,-1.9,r*.9,r*.2,pointPetal,gr,v,s*.8); shape(c,hx,hy,1.9,r*.9,r*.2,pointPetal,gr,v,s*.8);
+  }else if(d.species==='sunflower'){
+    const gr=headGrad(c,hx,hy,r,col,v,.3);
+    for(let i=0;i<22;i++) shape(c,hx,hy,b.phase+i*.2856,r,r*.2,pointPetal,gr,v,s*.75);
+    c.beginPath(); c.arc(hx,hy,r*.46,0,6.283); if(v>.02){c.fillStyle=rgba([110,72,38],.9*v);c.fill();}
+    c.strokeStyle=rgba(INK,.42+.36*v); c.lineWidth=Math.max(.45,.7*s); c.stroke();
+    if(v>.05){c.fillStyle=rgba([60,40,22],.6*v);for(let k=0;k<14;k++){const a=k*2.399,rr=Math.sqrt(k/14)*r*.38;c.beginPath();c.arc(hx+Math.cos(a)*rr,hy+Math.sin(a)*rr,Math.max(.5,.9*s),0,6.283);c.fill();}}
+  }else if(d.species==='bell'){
+    const gr=headGrad(c,hx,hy,r,col,v,.45);
+    for(let i=0;i<5;i++) shape(c,hx,hy,b.phase+i*1.2566,r,r*.48,pointPetal,gr,v,s);
+    const vein=col[0]>220?[190,170,120]:[250,248,240];
+    c.strokeStyle=rgba(vein,.8*v); c.lineWidth=Math.max(.4,.6*s);
+    if(v>.05) for(let i=0;i<5;i++){const a=b.phase+i*1.2566-1.5708;c.beginPath();c.moveTo(hx,hy);c.lineTo(hx+Math.cos(a)*r*.45,hy+Math.sin(a)*r*.45);c.stroke();}
+  }
+  return {hx,hy,r};
+}
+function drawLotusPad(c,x,y,r,v,s,rot){
+  c.save(); c.translate(x,y); c.scale(1,.34); c.rotate(rot);
+  c.beginPath(); c.moveTo(0,0); c.arc(0,0,r,.25,6.03); c.closePath();
+  if(v>.02){const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,rgba(PAD,.75*v));g.addColorStop(1,rgba(lighten(PAD,.3),.45*v));c.fillStyle=g;c.fill();}
+  c.strokeStyle=rgba(INK,.35+.3*v); c.lineWidth=Math.max(.5,.8*s)/.6;
+  c.beginPath(); c.moveTo(0,0); c.arc(0,0,r,.25,6.03); c.closePath(); c.stroke();
+  c.lineWidth=Math.max(.4,.5*s)/.6; c.strokeStyle=rgba(INK,.18+.2*v);
+  for(let k=0;k<7;k++){const a=.6+k*.8;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*r*.9,Math.sin(a)*r*.9);c.stroke();}
+  c.restore();
+}
+
+function drawFlowerCluster(c,d,time,now){
+  d.hit=null; if(vit(d)<0 && !d.items.some(b=>b.born)) return;
+  const v=d.vd, cx=d.u*W, cy=depthY(d.w), s=depthS(d.w);
+  const vis=d.items.filter(b=>b.m<=T+1e-6);
+  if(!vis.length) return;
+  const spread=54*s;
+  if(v>.02){ const hr=spread*(1.1+Math.sqrt(vis.length)*.35); c.save(); c.translate(cx,cy-18*s); c.scale(1,.6);
+    const hg=c.createRadialGradient(0,0,0,0,0,hr); hg.addColorStop(0,rgba(d.col[0]>220&&d.col[1]>220?[200,190,160]:d.col,.20*v)); hg.addColorStop(.6,rgba(d.col,.06*v)); hg.addColorStop(1,rgba(d.col,0));
+    c.fillStyle=hg; c.fillRect(-hr,-hr,hr*2,hr*2); c.restore(); }
+  if(d.species==='lotus'){
+    const pads=Math.min(6,2+Math.floor(vis.length/2));
+    for(let i=0;i<pads;i++){const a=i*2.1;drawLotusPad(c,cx+Math.cos(a)*spread*.9*(.4+i*.12),cy+Math.sin(a)*spread*.18+6*s,(14+i%3*4)*s,v,s,a);}
+  }
+  const order=vis.slice().sort((a,b)=>a.dz-b.dz);
+  let minY=1e9;
+  for(const b of order){
+    let g=clamp((T-b.m)/1.2,0,1);
+    if(b.born){const gb=clamp((now-b.born)/2600,0,1); g=Math.min(g,gb); if(gb>=1) b.born=0;}
+    g=Math.max(g,.08);
+    const bx=cx+b.dx*spread, by=cy+b.dz*spread*.5;
+    const hd=drawBloom(c,d,b,bx,by,s*(1+b.dz*.15),v,time,g);
+    if(hd.hy<minY) minY=hd.hy;
+  }
+  d.hit={x:cx,y:(cy+minY)/2,rx:spread*Math.max(.8,Math.sqrt(vis.length)*.5)+12,ry:Math.max(20,(cy-minY)/2+16),labelY:minY};
+}
+
+function drawTree(c,d,time){
+  d.hit=null; const n=seen(d).length; if(!n) return;
+  const v=d.vd, cx=d.u*W, base=depthY(d.w)+6, s=depthS(.5);
+  const size=clamp(.38+n*.13,.38,1);
+  if(v>.02){ const hr=Math.min(H*.30,W*.36)*size; c.save(); c.translate(cx,base-hr*.7); c.scale(1,.75);
+    const hg=c.createRadialGradient(0,0,0,0,0,hr); hg.addColorStop(0,rgba(d.col,.16*v)); hg.addColorStop(1,rgba(d.col,0)); c.fillStyle=hg; c.fillRect(-hr,-hr,hr*2,hr*2); c.restore(); }
+  const sway=reduce?0:Math.sin(time*.6+d.u*9)*Math.max(2.4*s,2);
+  const big=Math.min(H*.28,W*.32); const trunkH=big*size;
+  const topY=base-trunkH;
+  c.strokeStyle=rgba(INK,.42+.3*v); c.lineCap='round';
+  const tw=8*s*size;
+  for(let k=-2;k<=2;k++){c.lineWidth=Math.max(.6,tw*(1-Math.abs(k)*.3)*.5);c.beginPath();c.moveTo(cx+k*tw*.35,base);c.bezierCurveTo(cx+k*tw*.2,base-trunkH*.4,cx+k*tw*.6+sway*.3,base-trunkH*.7,cx+k*tw*1.8+sway,topY+trunkH*.1);c.stroke();}
+  if(v>.02){c.strokeStyle=rgba([120,92,64],.35*v);c.lineWidth=tw*.6;c.beginPath();c.moveTo(cx,base);c.quadraticCurveTo(cx,base-trunkH*.5,cx+sway*.5,topY+trunkH*.15);c.stroke();}
+  c.lineCap='butt';
+  const crx=big*size*.9, cry=crx*.5, ccy=topY+cry*.15;
+  const nl=Math.round(40+110*size);
+  for(let i=0;i<nl;i++){ const L=d.leaves[i];
+    const lx=cx+Math.cos(L.a)*L.rr*crx+sway, ly=ccy+Math.sin(L.a)*L.rr*cry;
+    const sz=8*s*L.sz;
+    shape(c,lx,ly,L.rot+Math.sin(time*.7+L.ph)*.06,sz,sz*.28,pointPetal,rgba(lighten(d.col,L.rr*.25),.6*v),v,s*.5,.22+.3*v);
+  }
+  d.hit={x:cx,y:(base+ccy-cry)/2,rx:crx,ry:(base-(ccy-cry))/2,labelY:ccy-cry,top:{x:cx+sway,y:ccy}};
+}
+
+const FLAG=[[52,92,160],[244,240,230],[176,52,44],[58,130,86],[220,172,52]];
+function drawFlags(c,d,time){
+  d.hit=null; const n=seen(d).length; if(!n) return;
+  const v=d.vd, tree=D.find(x=>x.id==='protector');
+  const ax=tree.hit?tree.hit.top.x:W*.12, ay=tree.hit?tree.hit.top.y:horizon;
+  const bx=W*(portrait?.70:.80), by=depthY(portrait?.10:.16)-H*(portrait?.14:.18), pb=depthY(portrait?.10:.16);
+  // 竿
+  c.strokeStyle=rgba(INK,.55); c.lineWidth=1.4; c.beginPath(); c.moveTo(bx,pb); c.lineTo(bx,by-6); c.stroke();
+  const sag=H*.05, pt=u=>[ax+(bx-ax)*u, ay+(by-ay)*u+sag*4*u*(1-u)];
+  c.strokeStyle=rgba(INK,.45); c.lineWidth=.9; c.beginPath();
+  for(let i=0;i<=30;i++){const [x,y]=pt(i/30); i?c.lineTo(x,y):c.moveTo(x,y);} c.stroke();
+  const total=d.rec.length*5, fw=clamp((bx-ax)/total*.82,4,14), fh=fw*1.35;
+  let k=0;
+  for(let e=0;e<d.rec.length;e++){
+    const on=d.rec[e][0]<=T+1e-6;
+    for(let j=0;j<5;j++,k++){
+      if(!on) continue;
+      const u=(k+.5)/total, [x,y]=pt(u);
+      const flut=reduce?0:Math.sin(time*2.2+k*.7)*.12;
+      c.save(); c.translate(x,y); c.rotate(flut); c.beginPath(); c.rect(-fw/2,0,fw,fh);
+      if(v>.02){c.fillStyle=rgba(FLAG[j],.85*v); c.fill();}
+      c.strokeStyle=rgba(INK,.3+.35*v); c.lineWidth=.7; c.stroke(); c.restore();
+    }
+  }
+  const mid=pt(.5);
+  d.hit={x:mid[0],y:mid[1]+fh/2,rx:(bx-ax)/2,ry:sag+fh,labelY:Math.min(ay,by)};
+}
+
+function drawMoss(c,d,time){
+  d.hit=null; if(!seen(d).length) return;
+  const v=d.vd, x0=d.x0*W, x1=d.x1*W, y0=depthY(.90), y1=H-6;
+  for(const p of d.dots){
+    const x=x0+(x1-x0)*p.x, y=y0+(y1-y0)*p.y, s=depthS(.9)*(.7+p.y*.5);
+    if(p.f){
+      const r=2.6*s;
+      for(let i=0;i<4;i++) shape(c,x,y,p.ph+i*1.5708,r,r*.6,roundPetal,rgba(d.flower,.95*v),v,s*.5,.25+.35*v);
+    }else{
+      const l=(4+p.l*5)*s;
+      c.strokeStyle=v>.02?rgba(d.col,.35+.4*v):rgba(INK,.25); c.lineWidth=Math.max(.6,1.2*s);
+      c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x+Math.sin(p.ph)*2*s,y-l*.6,x+Math.sin(p.ph+(reduce?0:time*.6))*2.5*s,y-l); c.stroke();
+    }
+  }
+  d.hit={x:(x0+x1)/2,y:(y0+y1)/2,rx:(x1-x0)/2,ry:(y1-y0)/2+6,labelY:y0};
+}
+
+const petals=[]; let lastNow=0;
+function spawnPetal(p,fresh){
+  const live=D.filter(d=>d.layer==='flower'&&d.vd>.3);
+  if(!live.length){p.dead=true;return p;}
+  const d=live[Math.floor(Math.random()*live.length)];
+  return Object.assign(p,{x:Math.random()*W*1.1,y:fresh?Math.random()*H:-10-Math.random()*H*.3,vx:-(6+Math.random()*12),vy:10+Math.random()*14,rot:Math.random()*6.28,vr:(Math.random()-.5)*1.6,col:d.col,sz:(3+Math.random()*2.6)*Math.max(K,1),ph:Math.random()*6.28,dead:false});
+}
+function drawPetals(now){
+  const dt=Math.min(.05,(now-lastNow)/1000||0); lastNow=now;
+  const want=Math.round(6+D.filter(d=>d.layer==='flower').reduce((a,d)=>a+d.items.filter(b=>b.m<=T).length*Math.max(0,d.vd),0)*.8);
+  while(petals.length<want) petals.push(spawnPetal({},true));
+  if(petals.length>want) petals.length=want;
+  for(const p of petals){
+    if(p.dead){ if(Math.random()<.01) spawnPetal(p,false); continue; }
+    p.x+=(p.vx+Math.sin(now/900+p.ph)*10)*dt; p.y+=p.vy*dt; p.rot+=p.vr*dt;
+    if(p.y>H+10||p.x<-20){ spawnPetal(p,false); continue; }
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.scale(1,.6+.4*Math.sin(now/400+p.ph));
+    ctx.beginPath(); roundPetal(ctx,p.sz*2,p.sz); ctx.fillStyle=rgba(p.col,.55); ctx.fill(); ctx.restore();
+  }
+}
+function frame(now){
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.drawImage(bg,0,0,W,H);
+  const time=reduce?0:now/1000;
+  D.forEach(d=>{const tv=Math.max(0,vit(d)); d.vd+=(tv-d.vd)*(reduce?1:.08);});
+  D.filter(d=>d.layer==='tree').forEach(d=>drawTree(ctx,d,time));
+  D.filter(d=>d.layer==='flags').forEach(d=>drawFlags(ctx,d,time));
+  D.filter(d=>d.layer==='flower').sort((a,b)=>a.w-b.w).forEach(d=>drawFlowerCluster(ctx,d,time,now));
+  D.filter(d=>d.layer==='moss').forEach(d=>drawMoss(ctx,d,time));
+  if(!reduce) drawPetals(now);
+  D.forEach(d=>{
+    if(!d.hit||!d.pulse) return;
+    const a=(now-d.pulse)/1500; if(a<1){ctx.beginPath();ctx.ellipse(d.hit.x,d.hit.y,d.hit.rx*(1+a*.6),d.hit.ry*(1+a*.6),0,0,6.283);ctx.strokeStyle=rgba(d.col[0]>220?[168,132,61]:d.col,(1-a)*.7);ctx.lineWidth=1.5;ctx.stroke();} else d.pulse=0;
+  });
+  if(selected&&selected.hit){
+    const h=selected.hit; ctx.save(); ctx.setLineDash([3,4]); ctx.strokeStyle='rgba(168,132,61,.8)'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.ellipse(h.x,h.y,h.rx+8,h.ry+8,0,0,6.283); ctx.stroke(); ctx.restore();
+    const label=selected.name; ctx.font='700 14px "LXGW WenKai TC","Kaiti TC",serif';
+    const tw=ctx.measureText(label).width+16, lx=clamp(h.x-tw/2,6,W-tw-6), ly=clamp(h.labelY-34,6,H-30);
+    ctx.fillStyle='rgba(173,58,44,.92)'; ctx.fillRect(lx,ly,tw,24);
+    ctx.fillStyle='#efe6d2'; ctx.textBaseline='middle'; ctx.fillText(label,lx+8,ly+12.5);
+  }
+  if(playing) step(now);
+  requestAnimationFrame(frame);
+}
+
+// ---------- 介面 ----------
+const rootEl=document.getElementById('root'), picker=document.getElementById('picker'), tally=document.getElementById('tally');
+function stateOf(d){
+  if(vit(d)<0) return ['尚未種下',''];
+  const n=grownRecent(d);
+  if(n) return [`今年又長了・新增 ${n} 筆`,'grow'];
+  return [`已種下・上次新增 ${fmt(lastAt(d))}`,'vivid'];
+}
+const unitOf=d=>d.layer==='flower'?'朵':d.layer==='flags'?'組經幡':d.layer==='tree'?'次':'次';
+function renderTally(){
+  const all=D.flatMap(d=>seen(d).map(r=>({d,r})));
+  const empow=all.filter(x=>x.r[3]===3).length;
+  const blooms=D.filter(d=>d.layer==='flower').reduce((a,d)=>a+d.items.filter(b=>b.m<=T).length,0);
+  const kinds=D.filter(d=>seen(d).length).length;
+  tally.innerHTML=`<span><b>${empow}</b>場灌頂</span><span><b>${all.length}</b>件大事</span><span><b>${blooms}</b>朵花</span><span><b>${kinds}</b>個角落</span>`;
+}
+function renderRoot(){
+  const d=selected, [st,cls]=stateOf(d), s=seen(d);
+  const action=d.layer==='flower'?'記一筆・多開一朵':d.layer==='tree'?'記一次護法':d.layer==='flags'?'記一場大法會':'記一次持誦';
+  const tb=v=>v?v:'<span class="tbd">待補</span>';
+  const rows=s.map(r=>`<li><time>${fmt(r[0])}</time><div><div class="t">${r[1]}${r[4]?'<em>待確認</em>':''}</div>${r.length>5?`<div class="meta"><span><b>主法</b>${tb(r[5])}</span><span><b>地點</b>${tb(r[6])}</span></div>`:''}${r[2]?`<div class="p">${r[2]}</div>`:''}</div></li>`).join('');
+  const future=d.rec.filter(r=>r[0]>T+1e-6).length;
+  const nextRow=d.next&&T<M(2027,2)?`<li class="next"><time>${d.next[0]}</time><div><div class="t">即將：${d.next[1]}</div><div class="note">還沒發生，不會開花。參加之後掃現場 QR，這裡才會多一朵。</div></div></li>`:'';
+  rootEl.innerHTML=`
+    <div class="who">
+      <div class="kind">${d.kind}</div>
+      <h2>${d.name}</h2>
+      <div class="species"><span class="swatch" style="background:rgb(${d.col});border:1px solid rgba(47,42,36,.25)"></span>${d.speciesName}${d.layer==='flower'&&s.length?`・${d.items.filter(b=>b.m<=T).length} 朵`:''}</div>
+      <span class="chip ${cls}">${st}</span>
+      <p class="why">${d.why}</p>
+      <button class="btn" id="log">${action}</button>
+    </div>
+    <ol class="records">${rows||`<li><time>—</time><div><div class="t">這個時間點還沒有紀錄</div>${future?`<div class="p">往後拖動時間就會出現</div>`:''}</div></li>`}${nextRow}</ol>`;
+  document.getElementById('log').addEventListener('click',()=>logPractice(d));
+  picker.querySelectorAll('.pick').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.id===d.id); b.disabled=!seen(D.find(x=>x.id===b.dataset.id)).length;});
+}
+picker.innerHTML=D.map(d=>`<button class="pick" data-id="${d.id}" aria-pressed="false"><span class="swatch" style="background:rgb(${d.col});border:1px solid rgba(47,42,36,.25)"></span>${d.name}</button>`).join('');
+picker.addEventListener('click',e=>{const b=e.target.closest('.pick'); if(!b||b.disabled) return; select(D.find(d=>d.id===b.dataset.id));});
+function select(d){selected=d; d.pulse=performance.now(); renderRoot();}
+function logPractice(d){
+  const m=T; d.pulse=performance.now();
+  d.rec.push([m,'剛剛記下的一筆','示意，重新整理會消失',1]); d.rec.sort((a,b)=>a[0]-b[0]);
+  if(d.layer==='flower' && d.items.length<22){ const b=makeBloom(d,d.items.length,m); b.born=performance.now(); d.items.push(b); }
+  renderRoot(); renderTally();
+}
+
+// 時間軸
+const slider=document.getElementById('months'), monthsOut=document.getElementById('monthsOut'), ticks=document.getElementById('ticks');
+const span=+slider.max-+slider.min, pct=m=>((m-+slider.min)/span*100).toFixed(2)+'%';
+ticks.innerHTML=[[11,'2022.12 第一屆'],[NOW,'現在'],[94,'三年後']].map(([m,l])=>`<span style="left:${pct(m)}">${l}</span>`).join('');
+function setT(v,fromUser){
+  T=v; slider.value=v;
+  const m=Math.round(v*10)/10, diff=Math.round(v-NOW);
+  monthsOut.textContent=Math.abs(v-NOW)<.5?`${fmt(NOW)}・現在`:v>NOW?`${fmt(v)}・${diff} 個月後`:fmt(v);
+  if(fromUser!==false){ if(!seen(selected).length){ const firsts=D.filter(d=>seen(d).length); if(firsts.length) selected=firsts.sort((a,b)=>seen(b).length-seen(a).length)[0]; } }
+  renderRoot(); renderTally();
+}
+slider.addEventListener('input',e=>{playing=false; setT(+e.target.value);});
+let playing=false, playStart=0;
+function step(now){
+  const k=clamp((now-playStart)/9000,0,1);
+  const v=11+(NOW-11)*easeOut(k);
+  setT(v);
+  if(k>=1) playing=false;
+}
+document.getElementById('play').addEventListener('click',()=>{
+  if(reduce){ setT(NOW); return; }
+  D.forEach(d=>d.vd=0); playStart=performance.now(); playing=true; setT(11);
+});
+document.getElementById('now').addEventListener('click',()=>{playing=false; setT(NOW);});
+
+const tip=document.getElementById('tip');
+function hitTest(ev){
+  const r=cv.getBoundingClientRect(), x=ev.clientX-r.left, y=ev.clientY-r.top;
+  const order=[...D.filter(d=>d.layer==='moss'),...D.filter(d=>d.layer==='flower').sort((a,b)=>b.w-a.w),...D.filter(d=>d.layer==='flags'),...D.filter(d=>d.layer==='tree')];
+  for(const d of order){ const h=d.hit; if(!h) continue; const q=((x-h.x)/h.rx)**2+((y-h.y)/h.ry)**2; if(q<1) return d; }
+  return null;
+}
+const canHover=matchMedia('(hover:hover) and (pointer:fine)');
+const stacked=matchMedia('(max-width:979px)');
+cv.addEventListener('pointermove',ev=>{
+  if(!canHover.matches){tip.hidden=true; return;}
+  const d=hitTest(ev);
+  if(!d){tip.hidden=true; cv.style.cursor='default'; return;}
+  cv.style.cursor='pointer';
+  tip.innerHTML=`<strong>${d.name}</strong>　${d.speciesName.split('・')[0]}・${stateOf(d)[0].split('・')[0]}`;
+  tip.style.left=clamp(d.hit.x,70,W-70)+'px'; tip.style.top=Math.max(40,d.hit.labelY)+'px'; tip.hidden=false;
+});
+cv.addEventListener('pointerleave',()=>{tip.hidden=true;});
+cv.addEventListener('click',ev=>{const d=hitTest(ev); if(!d) return; select(d); tip.hidden=true;
+  const r=rootEl.getBoundingClientRect();
+  if(stacked.matches || r.top<0 || r.top>innerHeight*.7) setTimeout(()=>rootEl.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}),300);});
+// 手機上點選法門時，把選中的那顆捲進可見範圍
+picker.addEventListener('click',e=>{const b=e.target.closest('.pick'); if(b) b.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest',inline:'nearest'});});
+
+// 依花園框的實際大小重畫（桌機側欄、手機直式、轉向都會觸發）
+let rz=0;
+const ro=new ResizeObserver(()=>{cancelAnimationFrame(rz); rz=requestAnimationFrame(()=>{const r=stage.getBoundingClientRect(); if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1) resize();});});
+ro.observe(stage);
+resize(); D.forEach(d=>d.vd=Math.max(0,vit(d))); setT(NOW,false);
+// 打開時花從花苞長出來，一眼看得出花園是活的
+function intro(){ const t0=performance.now(); D.forEach(d=>{ if(d.items) d.items.forEach(b=>{ if(b.m<=T) b.born=t0+Math.random()*1400; }); }); }
+const motionBtn=document.getElementById('motionBtn');
+if(reduce) motionBtn.hidden=false; else intro();
+motionBtn.addEventListener('click',()=>{ reduce=false; motionBtn.hidden=true; intro(); });
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
